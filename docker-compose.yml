@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "80:80"
+      - "443:443"  # HTTPS를 위한 포트 (필요시)
+    volumes:
+      # 개발 시 로컬 파일 변경사항을 즉시 반영하려면 주석 해제
+      # - ./:/usr/share/nginx/html
+      # - ./nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./logs/nginx:/var/log/nginx
+    environment:
+      - NGINX_HOST=localhost
+      - NGINX_PORT=80
+    restart: unless-stopped
+    networks:
+      - web-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  web-network:
+    driver: bridge
+
+volumes:
+  nginx-logs:
